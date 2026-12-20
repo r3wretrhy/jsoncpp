@@ -4500,6 +4500,34 @@ JSONTEST_FIXTURE_LOCAL(VersionTest, RuntimeVersionString) {
                         std::string(Json::version()));
 }
 
+JSONTEST_FIXTURE_LOCAL(ValueTest, copyAndCopyPayloadSelfAndChild) {
+  Json::Value strVal("hello world");
+  strVal.setComment("// c", Json::commentBefore);
+  strVal.copy(strVal);
+  JSONTEST_ASSERT_STRING_EQUAL("hello world", strVal.asString());
+  JSONTEST_ASSERT_STRING_EQUAL("// c", strVal.getComment(Json::commentBefore));
+
+  strVal.copyPayload(strVal);
+  JSONTEST_ASSERT_STRING_EQUAL("hello world", strVal.asString());
+
+  Json::Value obj(Json::objectValue);
+  obj["nested"]["key"] = "value";
+  obj.copy(obj);
+  JSONTEST_ASSERT_STRING_EQUAL("value", obj["nested"]["key"].asString());
+
+  obj.copy(obj["nested"]);
+  JSONTEST_ASSERT(obj.isObject());
+  JSONTEST_ASSERT_STRING_EQUAL("value", obj["key"].asString());
+
+  Json::Value arr(Json::arrayValue);
+  arr.append("first");
+  arr.append("second");
+  arr.setComment("// keep", Json::commentBefore);
+  arr.copyPayload(arr[1]);
+  JSONTEST_ASSERT_STRING_EQUAL("second", arr.asString());
+  JSONTEST_ASSERT_STRING_EQUAL("// keep", arr.getComment(Json::commentBefore));
+}
+
 #if defined(__GNUC__)
 #pragma GCC diagnostic pop
 #endif

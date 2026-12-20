@@ -513,8 +513,11 @@ void Value::swapPayload(Value& other) {
 }
 
 void Value::copyPayload(const Value& other) {
-  releasePayload();
-  dupPayload(other);
+  if (this == &other)
+    return;
+  Value tmp;
+  tmp.dupPayload(other);
+  swapPayload(tmp);
 }
 
 void Value::swap(Value& other) {
@@ -525,8 +528,9 @@ void Value::swap(Value& other) {
 }
 
 void Value::copy(const Value& other) {
-  copyPayload(other);
-  dupMeta(other);
+  if (this == &other)
+    return;
+  Value(other).swap(*this);
 }
 
 ValueType Value::type() const {
