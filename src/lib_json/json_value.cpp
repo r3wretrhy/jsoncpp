@@ -1519,17 +1519,23 @@ Value::Comments& Value::Comments::operator=(Comments&& that) noexcept {
 }
 
 bool Value::Comments::has(CommentPlacement slot) const {
-  return ptr_ && !(*ptr_)[slot].empty();
+  return ptr_ &&
+         static_cast<size_t>(slot) <
+             static_cast<size_t>(CommentPlacement::numberOfCommentPlacement) &&
+         !(*ptr_)[slot].empty();
 }
 
 String Value::Comments::get(CommentPlacement slot) const {
-  if (!ptr_)
+  if (!ptr_ ||
+      static_cast<size_t>(slot) >=
+          static_cast<size_t>(CommentPlacement::numberOfCommentPlacement))
     return {};
   return (*ptr_)[slot];
 }
 
 void Value::Comments::set(CommentPlacement slot, String comment) {
-  if (slot >= CommentPlacement::numberOfCommentPlacement)
+  if (static_cast<size_t>(slot) >=
+      static_cast<size_t>(CommentPlacement::numberOfCommentPlacement))
     return;
   if (!ptr_)
     ptr_ = std::unique_ptr<Array>(new Array());

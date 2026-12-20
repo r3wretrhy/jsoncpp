@@ -2109,6 +2109,19 @@ JSONTEST_FIXTURE_LOCAL(ValueTest, CommentBefore) {
   }
 }
 
+JSONTEST_FIXTURE_LOCAL(ValueTest, CommentPlacementOutOfBounds) {
+  Json::Value val(1);
+  val.setComment(Json::String("// before"), Json::commentBefore);
+
+  JSONTEST_ASSERT(val.hasComment(Json::commentBefore));
+  JSONTEST_ASSERT_STRING_EQUAL("// before",
+                               val.getComment(Json::commentBefore));
+
+  JSONTEST_ASSERT(!val.hasComment(Json::numberOfCommentPlacement));
+  JSONTEST_ASSERT_STRING_EQUAL("",
+                               val.getComment(Json::numberOfCommentPlacement));
+}
+
 JSONTEST_FIXTURE_LOCAL(ValueTest, zeroes) {
   char const cstr[] = "h\0i";
   Json::String binary(cstr, sizeof(cstr)); // include trailing 0
